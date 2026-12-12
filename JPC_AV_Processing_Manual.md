@@ -99,7 +99,7 @@ These fields are written to ArchivesSpace by the CSV import script. The source f
 | **ArchivesSpace field** | `parent.ref` |
 | **CSV column** | `ASpace Parent RefID` |
 | **MKV embedded tag** | No |
-| **Data** | The ref_id of the item's *immediate* file-level parent: the production-stage record (Edited, Raw, or Promo) for an independent tape, or the unit's own file record beneath Raw for a tape that is part of a set (see 3.E, 4.C). The importer refuses a parent that is not a file-level record; it checks only the level, not that the grouping belongs to the item's episode. `--update-only` never re-parents, so a wrong ref_id is fixed by moving the record in ArchivesSpace. The column can be filled before import with `aspace_csv_export.py --fill-parents`, which looks up the file record from the sheet's `EJS Episode` and `ASpace File Type` (keep `EJS Episode` filled; when it is blank the episode is read from the title, which must then follow the title pattern in 5.B exactly) and leaves Raw rows, and anything that does not match exactly one record, for a person. |
+| **Data** | The ref_id of the item's *immediate* file-level parent: the production-stage record (Edited, Raw, or Promo) for an independent tape, or the unit's own file record beneath Raw for a tape that is part of a set (see 3.E, 4.C). The importer refuses a parent that is not a file-level record, or whose ancestry cannot be read in full. For an Ebony/Jet Showcase or Celebrity Showcase item (the sheet's `Sub-Series` is EJS, or the parent is inside either show), the parent must also be in its right place: for an independent tape, the grouping its `ASpace File Type` names directly under the item's own episode, in the right season and series; for a tape in a set (`ASpace File Type` Raw), the set's own file record directly under that episode's Raw record; or a Segment Reels or Production Elements record directly under either series or a Showcase season. Other series are checked for the level only. `--update-only` never re-parents, so a wrong ref_id is fixed by moving the record in ArchivesSpace. The column can be filled before import with `aspace_csv_export.py --fill-parents`, which looks up the file record from the sheet's `EJS Episode` and `ASpace File Type` (keep `EJS Episode` filled; when it is blank the episode is read from the title, which must then follow the title pattern in 5.B exactly) and leaves Raw rows, and anything that does not match exactly one record, for a person. |
 | **How imported** | The script looks up the archival object with this ref_id — exactly one must match within the AV resource — and links the new item as its child. Used only when creating: `--update-only` ignores the column and never re-parents. |
 | **Manual adjustment** | No. If the parent ref_id is wrong the record must be moved manually. |
 | **Why here** | Establishes the item's position in the hierarchy. Required for creation — a `--create-records` run checks every parent first and stops before writing anything if one does not exist. |
@@ -316,6 +316,9 @@ Edit Date:                       [empty]
 Broadcast Date:                  [empty]
 Original Format:                 2 inch videotape
 ASpace Parent RefID:             3f9c2a7d0b1e4c6a8d5f7e9b2c4a6d8e
+Sub-Series:                      EJS
+EJS Episode:                     22
+ASpace File Type:                Promo
 ASpace Scope and Contents Note:  Promotional clip for episode 22 of the Ebony/Jet Celebrity Showcase series.
 ASpace PhysTech Note:            Slight ringing present throughout. Hue is inconsistent; skin tones are redder in some sections.
 ```
@@ -326,7 +329,7 @@ The parent ref_id is the 32-character value ArchivesSpace assigns to the parent 
 
 ### Stage 1: After `aspace_csv_import.py --create-records`
 
-Before writing, the importer confirms that no record with this Component Unique Identifier exists, that the parent resolves to a file-level record, that the extent type is in the live vocabulary, and that at most one AV Case container carries this indicator.
+Before writing, the importer confirms that no record with this Component Unique Identifier exists, that the parent resolves to a file-level record in its right place (for this Celebrity Showcase row, with `Sub-Series` EJS, the Promo record directly under Episode 22, directly under the series), that the extent type is in the live vocabulary, and that at most one AV Case container carries this indicator.
 
 The importer reuses the AV Case top container with this indicator if one already exists, and otherwise creates it first. It then creates the archival object beneath the parent, with the title, the creation date, one extent, the Scope and Contents and Physical Characteristics notes, and an instance linking the container.
 
@@ -677,7 +680,7 @@ In the staff interface each of these displays with its date appended (*Episode 1
 
 Each item record carries its JPC_AV_##### identifier in the Component Unique Identifier field, never in the title (see 5.A). Records imported without a title display the identifier as a placeholder title until cataloged.
 
-The three file-level groupings — **Edited**, **Raw**, and **Promo** — are pre-created in ArchivesSpace for each episode sub-series; a multi-tape unit beneath Raw gets a file record of its own (see 3.E). Items are linked to their *immediate* file-level parent via the `ASpace Parent RefID` column in the import CSV — one of the three groupings for an independent tape, the unit's own record for a tape in a set. The import script resolves that ref_id and has no knowledge of the grouping names themselves.
+The three file-level groupings — **Edited**, **Raw**, and **Promo** — are pre-created in ArchivesSpace for each episode sub-series; a multi-tape unit beneath Raw gets a file record of its own (see 3.E). Items are linked to their *immediate* file-level parent via the `ASpace Parent RefID` column in the import CSV — one of the three groupings for an independent tape, the unit's own record for a tape in a set. The import script resolves that ref_id. For Ebony/Jet Showcase and Celebrity Showcase items (`Sub-Series` EJS) it also checks the placement: an independent tape's parent must be the grouping its `ASpace File Type` names, directly under the item's own episode, and a tape in a set goes under the set's own file record directly under that episode's Raw record. Segment Reels and Production Elements records are accepted directly under either series or a Showcase season (see Parent in 0.A). It knows the grouping names for these two shows only.
 
 The Scope and Content note describing the episode's intellectual content, and the Production Crew note, sit at the **episode sub-series level**. The Scope and Content note with a short description of the tape's content, and the Physical Characteristics and Technical Requirements note, sit at the **item level**.
 
