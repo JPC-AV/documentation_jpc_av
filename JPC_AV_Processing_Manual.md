@@ -71,7 +71,7 @@ These fields are written to ArchivesSpace by the CSV import script. The source f
 | **ArchivesSpace field** | `component_id` |
 | **CSV column** | `CATALOG_NUMBER` |
 | **MKV embedded tag** | `CATALOG_NUMBER` |
-| **Data** | The JPC_AV_##### identifier assigned to the tape, its case, and its digitized file. Policy: five digits. Automation: the scripts accept `JPC_AV_` followed by any run of digits and refuse anything else (a letter O for a zero, a stray suffix). The identifier form for ephemera child records is under discussion — see Appendix B. |
+| **Data** | The `JPC_AV_#####` identifier assigned to the tape, its case, and its digitized file. Policy: five digits. An ephemera child record takes its tape's identifier with `_E` appended (`JPC_AV_01548_E`; see 3.B). Automation: for tape records, the scripts accept `JPC_AV_` followed by any run of digits and refuse anything else (a letter O for a zero, a stray suffix). Ephemera records are created and edited manually in ArchivesSpace. |
 | **How imported** | Written directly by the import script. It is also the matching key for every later operation: `--update-only` finds the record by it, and the directory processing script finds the record for a folder by it. |
 | **Manual adjustment** | No. Must not be changed after creation. |
 | **Why here** | Serves as the stable, unique identifier linking the physical object to its ArchivesSpace record and its digitized file. A `--create-records` run stops before writing anything if any row's identifier already exists in ArchivesSpace (with `--keep-going`, that row is skipped instead); the validator also flags an identifier that appears twice in the sheet. |
@@ -172,7 +172,7 @@ These fields are written to ArchivesSpace by the CSV import script. The source f
 | **Data** | Portion: `whole`. Number: `1`. |
 | **How imported** | Hardcoded in the import script. |
 | **Manual adjustment** | No. Number stays 1: an exact duplicate is its own item (see 3.E). |
-| **Why here** | Each item record describes a single tape (Portion = whole, Number = 1) per JPCA AV description policy. |
+| **Why here** | Each tape is described in its own item record (Portion = whole, Number = 1) per JPCA AV description policy. |
 
 ---
 
@@ -495,7 +495,7 @@ JPC_AV_12345_E_001.TIFF
 JPC_AV_12345_E_002.TIFF
 ```
 
-> **N.B.** The file names are settled; the Component Unique Identifier of the ephemera's ArchivesSpace record is not — see 3.B and Appendix B.
+> **N.B.** The ephemera's ArchivesSpace record takes the identifier these file names begin with, without the sequence number and extension: `JPC_AV_12345_E` (see 3.B).
 
 ## 1.D. Photographs of Cases and Tapes
 
@@ -678,7 +678,7 @@ Ebony/Jet Showcase, TV series  (Series)
 
 In the staff interface each of these displays with its date appended (*Episode 1001, 1985-09-12*; *Ebony/Jet Showcase, Episode 1001, 1985-08-24*): that is the record's Date field, not part of the title.
 
-Each item record carries its JPC_AV_##### identifier in the Component Unique Identifier field, never in the title (see 5.A). Records imported without a title display the identifier as a placeholder title until cataloged.
+Each item record carries its identifier in the Component Unique Identifier field, never in the title (see 5.A). Records imported without a title display the identifier as a placeholder title until cataloged.
 
 The three file-level groupings — **Edited**, **Raw**, and **Promo** — are pre-created in ArchivesSpace for each episode sub-series; a multi-tape unit beneath Raw gets a file record of its own (see 3.E). Items are linked to their *immediate* file-level parent via the `ASpace Parent RefID` column in the import CSV — one of the three groupings for an independent tape, the unit's own record for a tape in a set. The import script resolves that ref_id. For Ebony/Jet Showcase and Celebrity Showcase items (`Sub-Series` EJS) it also checks the placement: an independent tape's parent must be the grouping its `ASpace File Type` names, directly under the item's own episode, and a tape in a set goes under the set's own file record directly under that episode's Raw record. Segment Reels and Production Elements records are accepted directly under either series or a Showcase season (see Parent in 0.A). It knows the grouping names for these two shows only.
 
@@ -688,13 +688,16 @@ The Scope and Content note describing the episode's intellectual content, and th
 
 If a tape has ephemera associated with it — inserts, notes, paperwork found in the tape case — that ephemera is described as an item-level child record of the tape, titled *Ephemera*. The ephemera is photographed and described separately, using the tape's JPC_AV_##### identifier in the file names (see 1.C).
 
-The Component Unique Identifier of the ephemera record has not been settled. Three forms are under consideration (see Appendix B):
+The ephemera record's Component Unique Identifier is the tape's complete JPC_AV_##### identifier with `_E` appended. It is distinct from the tape's own identifier but shows which tape the ephemera belongs to. The scan file names add a sequence number and extension to the same identifier (1.C); neither is part of the Component Unique Identifier.
 
-1. The parent tape's identifier with the suffix `_E` (e.g., `JPC_AV_01548_E`), matching the file names.
-2. The parent tape's identifier exactly (`JPC_AV_01548`), shared with the tape's own record.
-3. A separate identifier of its own.
+| Record or file | Example |
+|----------------|---------|
+| Parent tape record | `JPC_AV_01548` |
+| Ephemera child record | `JPC_AV_01548_E` |
+| First ephemera scan | `JPC_AV_01548_E_001.TIFF` |
+| Second ephemera scan | `JPC_AV_01548_E_002.TIFF` |
 
-> **N.B.** Until this is decided, consult McDowell, Blake before creating an ephemera record.
+> **N.B.** Create and edit ephemera records manually in ArchivesSpace. The import and directory processing scripts are intended for tape records.
 
 ### Episode vs. Season Sub-Series
 
@@ -832,7 +835,7 @@ Item-level records represent individual physical objects — a single videotape 
 |---------|-----------|-------|
 | Title | **Yes** | See Chapter 5. |
 | Level of Description | **Yes** | item |
-| Component Unique Identifier | **Yes** | The JPC_AV_##### identifier assigned to the tape. If a tape has not been assigned a JPC_AV_##### identifier, stop and contact McDowell, Blake before proceeding. |
+| Component Unique Identifier | **Yes** | The JPC_AV_##### identifier assigned to the tape; for an ephemera record, the tape's identifier with `_E` appended (see 3.B). If a tape has not been assigned a JPC_AV_##### identifier, stop and contact McDowell, Blake before proceeding. |
 | Date | **Yes** (if known) | Label: creation, Edited, or broadcast. Type: Single (Inclusive for an approximated range). Enter in the Begin field in YYYY-MM-DD format. See 4.D.i. |
 | Extent | **Yes** | Portion: whole. Number: 1. Type: from controlled vocabulary (see Appendix A). Physical Details: SD video, color, sound, or the applicable combination. |
 | Duration | **Yes** (once digitized) | hh:mm:ss. Added programmatically to the Physical Characteristics and Technical Requirements note as a Defined List subnote by `aspace-rename-directories.py`, which creates the note if the record has none. Not entered manually, except for the two cases in 4.D.iv: audio waits for the script extension; multi-titleset discs are entered by hand. |
@@ -1192,7 +1195,7 @@ The enumeration also holds units used elsewhere in the archive (Linear Feet, lin
 |---------|-----------|---------------|
 | Level | **Yes** | item |
 | Title | **Yes** | See Chapter 5 |
-| Component Unique Identifier | **Yes** | JPC_AV_##### |
+| Component Unique Identifier | **Yes** | JPC_AV_##### (ephemera record: JPC_AV_#####_E; see 3.B) |
 | Date Label | **Yes** (if known) | creation \| Edited \| broadcast |
 | Date Type | **Yes** | Single (Inclusive for an approximated range) |
 | Date Expression | **Yes** | YYYY-MM-DD or approximation |
@@ -1226,7 +1229,6 @@ The following items are pending final decisions. Consult McDowell, Blake for cur
 
 | Item | Status |
 |------|--------|
-| Ephemera Component Unique Identifier — three candidate forms: (1) the parent tape's identifier with `_E` appended, matching the scan file names (1.C); not accepted by the scripts' identifier check, so ephemera would stay outside the automated workflows unless the tools gain an exception. (2) The parent tape's identifier exactly; two records would share one identifier, which the scripts treat as a conflict. (3) A separate identifier of its own; accepted by the scripts, but would not match the file names. | Under discussion |
 | Audio recordings: instance type `Audio` is policy, but no script imports or renames audio records (WAV deliveries, 1.B). Plan: extend `aspace-rename-directories.py` to read audio runtime; until then audio records are created manually and their Duration waits for the script. | Automation planned |
 | Multi-titleset optical discs: no single runtime, so the directory-processing script refuses them. Plan: enter the Duration list by hand for the few (if any) such records. Whether to record one runtime per titleset or a single aggregate is not yet decided. | Manual procedure; runtime form open |
 | Conditions Governing Access note language specific to JPCA AV | Language TBD |
